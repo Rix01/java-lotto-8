@@ -1,9 +1,12 @@
 package lotto;
 
 import java.util.List;
+import java.util.Map;
 import lotto.domain.Lotto;
+import lotto.domain.LottoRank;
 import lotto.domain.WinningLotto;
 import lotto.service.LottoService;
+import lotto.service.WinningService;
 import lotto.view.InputView;
 import lotto.view.OutputView;
 
@@ -12,6 +15,7 @@ public class Application {
         InputView inputView = new InputView();          // 입력 뷰
         OutputView outputView = new OutputView();       // 출력 뷰
         LottoService lottoService = new LottoService(); // 로또 서비스 생성
+        WinningService winningService = new WinningService(); // 당첨 통계
 
         // 로또 구매 금액 입력
         int purchaseAmount = inputView.inputPurchaseAmount();
@@ -28,5 +32,15 @@ public class Application {
 
         // 당첨 로또 생성
         WinningLotto winningLotto = new WinningLotto(winningNumbers, bonusNumber);
+
+        // 당첨 통계 계산
+        Map<LottoRank, Integer> countWinningPerRank = winningService.countWinningPerRank(lottos, winningLotto);
+
+        // 당첨 통계 출력
+        outputView.printWinningStatistics(countWinningPerRank);
+
+        // 총 수익률 계산 및 출력
+        double totalProfit = winningService.calculateProfit(countWinningPerRank, purchaseAmount);
+        outputView.printProfit(totalProfit);
     }
 }
