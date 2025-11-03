@@ -18,7 +18,7 @@ public class Application {
         WinningService winningService = new WinningService(); // 당첨 통계
 
         // 로또 구매 금액 입력
-        int purchaseAmount = inputView.inputPurchaseAmount();
+        int purchaseAmount = readPurchaseAmount(inputView);
 
         // 로또 구매
         List<Lotto> lottos = lottoService.buyLotto(purchaseAmount);
@@ -27,8 +27,8 @@ public class Application {
         outputView.printLottos(lottos);
 
         // 당첨 번호 입력
-        List<Integer> winningNumbers = inputView.inputWinningNumbers();
-        int bonusNumber = inputView.inputBonusNumber();
+        List<Integer> winningNumbers = readWinningNumbers(inputView);
+        int bonusNumber = readBonusNumber(inputView);
 
         // 당첨 로또 생성
         WinningLotto winningLotto = new WinningLotto(winningNumbers, bonusNumber);
@@ -42,5 +42,32 @@ public class Application {
         // 총 수익률 계산 및 출력
         double totalProfit = winningService.calculateProfit(countWinningPerRank, purchaseAmount);
         outputView.printProfit(totalProfit);
+    }
+
+    private static int readPurchaseAmount(InputView inputView) {
+        try {
+            return inputView.inputPurchaseAmount();
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+            return readPurchaseAmount(inputView);
+        }
+    }
+
+    private static List<Integer> readWinningNumbers(InputView inputView) {
+        try {
+            return inputView.inputWinningNumbers();
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+            return readWinningNumbers(inputView);
+        }
+    }
+
+    private static int readBonusNumber(InputView inputView) {
+        try {
+            return inputView.inputBonusNumber();
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+            return readBonusNumber(inputView);
+        }
     }
 }
