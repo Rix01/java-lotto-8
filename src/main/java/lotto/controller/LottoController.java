@@ -30,10 +30,7 @@ public class LottoController {
     List<Lotto> buyLottos = lottoService.buyLotto(purchaseAmount);
     outputView.printLottos(buyLottos);
 
-    List<Integer> winningNumbers = readWinningNumbers();
-    int bonusNumber = readBonusNumber();
-
-    WinningLotto winningLotto = new WinningLotto(winningNumbers, bonusNumber);
+    WinningLotto winningLotto = readWinningLotto();
 
     Map<LottoRank, Integer> countWinningPerRank = winningService.countWinningPerRank(buyLottos,
         winningLotto);
@@ -68,6 +65,33 @@ public class LottoController {
     } catch (IllegalArgumentException e) {
       System.out.println(e.getMessage());
       return readBonusNumber();
+    }
+  }
+
+  private WinningLotto readWinningLotto() {
+    Lotto winningLotto = readValidWinningLotto();
+    int bonusNumber = readValidBonusNumber(winningLotto);
+    return new WinningLotto(winningLotto, bonusNumber);
+  }
+
+  private Lotto readValidWinningLotto() {
+    try {
+      List<Integer> winningNumbers = readWinningNumbers();
+      return new Lotto(winningNumbers);
+    } catch (IllegalArgumentException e) {
+      System.out.println(e.getMessage());
+      return readValidWinningLotto();
+    }
+  }
+
+  private int readValidBonusNumber(Lotto winningLotto) {
+    try {
+      int bonusNumber = readBonusNumber();
+      new WinningLotto(winningLotto, bonusNumber); // 검증 목적
+      return bonusNumber;
+    } catch (IllegalArgumentException e) {
+      System.out.println(e.getMessage());
+      return readValidBonusNumber(winningLotto);
     }
   }
 }
